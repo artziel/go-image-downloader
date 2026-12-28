@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/disintegration/imaging"
+	"github.com/kovidgoyal/imaging"
 )
 
 func RemoveGlob(path string) (err error) {
@@ -25,8 +25,22 @@ func RemoveGlob(path string) (err error) {
 }
 
 func CreateThumb(s string, o string, size int) error {
+	f, err := os.Open(s)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	_, format, err := image.DecodeConfig(f)
+	if err != nil {
+		return err
+	}
+	if format == "tiff" {
+		return ErrInvalidDataType
+	}
+
 	// Open a test image.
-	src, err := imaging.Open(s)
+	src, err := imaging.Open(s, imaging.AutoOrientation(false))
 	if err != nil {
 		return err
 	}
